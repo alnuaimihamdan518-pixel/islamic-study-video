@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مراجعة التربية الإسلامية</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#F3F1EA;--ink:#163033;--mut:#5F7275;--card:#fff;--line:#DCD8CB;--teal:#127A72;--gold:#C9A227;--red:#B4443A}
+@media(prefers-color-scheme:dark){:root{--bg:#121A1C;--ink:#E9EFEE;--mut:#93A5A6;--card:#1B2628;--line:#2E3C3E;--teal:#45B3A8;--gold:#E0BE52;--red:#F08C80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Cairo","Geeza Pro",Tahoma,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 60px}
+.tag{display:inline-block;background:var(--teal);color:#fff;font-weight:700;font-size:13px;padding:4px 14px;border-radius:99px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.3;margin:14px 0 6px;font-weight:800}
+h1 span{color:var(--gold)}
+p.lead{color:var(--mut);margin:0 0 22px}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;display:block}
+h2{font-size:20px;margin:30px 0 12px}
+.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.ch button{display:flex;gap:12px;align-items:center;text-align:right;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.ch button.sub{padding-right:28px;font-size:15px}
+.ch button:hover,.ch button.on{border-color:var(--teal)}
+.ch button.on{box-shadow:inset -4px 0 0 var(--teal)}
+.ch time{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:700;min-width:46px;direction:ltr;text-align:left}
+small{display:block;color:var(--mut);margin-top:34px;font-size:13px;line-height:1.8;direction:ltr;text-align:left}
+/* password gate */
+#gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.lock{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px;width:100%;max-width:380px;text-align:center}
+.lock h1{font-size:26px;margin:6px 0 4px}
+.lock p{color:var(--mut);margin:0 0 18px}
+.lock input{width:100%;font:inherit;font-size:22px;letter-spacing:.3em;text-align:center;direction:ltr;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.lock button{margin-top:12px;width:100%;font:inherit;font-weight:700;font-size:18px;padding:10px;border:0;border-radius:12px;background:var(--teal);color:#fff;cursor:pointer}
+.err{color:var(--red);min-height:1.7em;margin-top:8px;font-weight:600}
+.lock input:focus-visible,.lock button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(8px)}50%{transform:translateX(-8px)}75%{transform:translateX(4px)}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <form class="lock" id="f">
+    <span class="tag">محمي بكلمة مرور</span>
+    <h1>مراجعة التربية الإسلامية</h1>
+    <p>أدخل كلمة المرور لمشاهدة الفيديو</p>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="off" aria-label="كلمة المرور" autofocus>
+    <button type="submit">دخول</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+
+<main id="app" hidden>
+<span class="tag">التربية الإسلامية · مراجعة</span>
+<h1>ثلاثة دروس <span>في فيديو واحد</span></h1>
+<p class="lead">الخلاق العليم (سورة ق)، ومراقبة الله تعالى، والتيمم والمسح على الخفين. شرح خطوة بخطوة بأمثلة من حياتنا، في 25 دقيقة. اضغط على أي جزء للانتقال إليه.</p>
+<video id="v" controls playsinline preload="metadata" poster="poster.jpg"></video>
+<h2>انتقل إلى جزء</h2>
+<div class="ch" id="ch"></div>
+<small>
+Lesson pages and photos (tayammum steps, khuff photos, desert, Surat Qaf page, Al-Ma'idah verse): from the student's own school lesson materials.<br>
+Photo: "CCTV cameras in Mumbai" by Punit Rajpal, CC0. Photo: "Najdi sheep 5" by Slmcom, CC BY-SA 4.0. Both via Wikimedia Commons.<br>
+Fonts: Cairo and Amiri Quran (SIL Open Font License). Voice: Chatterbox Multilingual (Resemble AI, open source). Quran verses are shown on screen, not recited by the computer voice.<br>
+A student-made revision video. Not an official school or Anthropic production.
+</small>
+</main>
+
+<script>
+const PASSWORD='17232';
+const parts=[[0,'المقدمة'],[24,'الدرس الأول: الخلاق العليم (سورة ق)'],[162,'معاني المفردات',1],[308,'القرين',1],[463,'أصدر حكما',1],[561,'الدرس الثاني: مراقبة الله تعالى'],[672,'قصة الراعي',1],[868,'فوائد المراقبة',1],[941,'الدرس الثالث: التيمم والمسح على الخفين'],[1120,'صفة التيمم',1],[1233,'المسح على الخفين',1],[1385,'مقارنة',1],[1424,'بين الحكم الشرعي',1],[1486,'مراجعة سريعة']];
+function unlock(){
+  document.getElementById('gate').hidden=true; const app=document.getElementById('app'); app.hidden=false;
+  const v=document.getElementById('v'); v.src='islamic.mp4';
+  const box=document.getElementById('ch'),fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const btns=parts.map(([t,name,sub])=>{const b=document.createElement('button');if(sub)b.className='sub';
+    const tm=document.createElement('time');tm.textContent=fmt(t);const sp=document.createElement('span');sp.textContent=name;b.append(tm,sp);
+    b.onclick=()=>{v.currentTime=t;v.play();v.scrollIntoView({behavior:'smooth',block:'center'});};box.appendChild(b);return b;});
+  v.addEventListener('timeupdate',()=>{let k=0;parts.forEach(([t],i)=>{if(v.currentTime>=t-.5)k=i;});btns.forEach((b,i)=>b.classList.toggle('on',i===k));});
+}
+try{if(sessionStorage.getItem('ok')==='1')unlock();}catch(e){}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const pw=document.getElementById('pw'),err=document.getElementById('err'),f=e.target;
+  if(pw.value.trim()===PASSWORD){try{sessionStorage.setItem('ok','1');}catch(e){}unlock();}
+  else{err.textContent='كلمة المرور غير صحيحة';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');pw.select();}});
+</script>
+</body>
+</html>
