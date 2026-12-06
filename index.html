@@ -37,6 +37,33 @@ small{display:block;color:var(--mut);margin-top:34px;font-size:13px;line-height:
 .lock input:focus-visible,.lock button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(8px)}50%{transform:translateX(-8px)}75%{transform:translateX(4px)}}
+
+:root{--good:#1e7d46;--good-bg:#e4f5ea;--bad:#b3261e;--bad-bg:#fbe9e7}
+@media(prefers-color-scheme:dark){:root{--good:#6fd698;--good-bg:#17301f;--bad:#ff8a80;--bad-bg:#3a1c1a}}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:34px 0 12px}.qhead h2{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 14px}
+.card h2{margin:0 0 8px}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:14px;color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:2px 12px;margin:4px 0}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:var(--good)}
+.tq{font-size:20px;font-weight:700;margin:14px 0}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:right;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;width:100%}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:var(--good-bg)}.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.msg{border-radius:10px;padding:8px 14px;margin:10px 0 0;font-weight:600}
+.msg.good{color:var(--good);background:var(--good-bg)}.msg.bad{color:var(--bad);background:var(--bad-bg)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;background:var(--teal);color:#fff;cursor:pointer;margin:12px 0 0 8px}
+.btn.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+.btn.sm{margin:0;padding:6px 12px;font-size:14px}
+.result{text-align:center}.result .big{font-size:72px;font-weight:800;line-height:1.2;direction:ltr}
+.result.perfect .big,.result.ready .big{color:var(--good)}.result.close .big{color:var(--teal)}.result.revise .big{color:var(--gold)}.result.zero .big{color:var(--bad)}
+.tlist{list-style:none;padding:0;display:grid;gap:8px;text-align:right}
+.tip{display:block;color:var(--mut);font-size:14px}
+.wrongq{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.why{color:var(--mut);margin:8px 0 0}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -58,6 +85,8 @@ small{display:block;color:var(--mut);margin-top:34px;font-size:13px;line-height:
 <video id="v" controls playsinline preload="metadata" poster="poster.jpg"></video>
 <h2>انتقل إلى جزء</h2>
 <div class="ch" id="ch"></div>
+<div class="qhead"><h2>اختبر معلوماتك</h2><button class="btn ghost sm" id="sound" aria-pressed="true">الصوت: يعمل</button></div>
+<div id="quiz"></div>
 <small>
 Lesson pages and photos (tayammum steps, khuff photos, desert, Surat Qaf page, Al-Ma'idah verse): from the student's own school lesson materials.<br>
 Photo: "CCTV cameras in Mumbai" by Punit Rajpal, CC0. Photo: "Najdi sheep 5" by Slmcom, CC BY-SA 4.0. Both via Wikimedia Commons.<br>
@@ -67,6 +96,116 @@ A student-made revision video. Not an official school or Anthropic production.
 </main>
 
 <script>
+/* ---------- quiz: 20 questions, 2 from each of 10 topics, results like the chemistry and algebra pages ---------- */
+const TOPICS=[
+['الخلاق العليم: الآيات ومعناها',24,[
+['ما معنى أن الله أقرب إلى الإنسان من حبل الوريد؟','أن الله يعلم كل شيء عنا بعلمه وقدرته','أن الله قريب منا في المكان','أن الملائكة تجلس بجانب العنق','أن الإنسان يستطيع أن يرى الله','القرب هنا قرب علم وقدرة، وليس قرب مكان، فلا يخفى على الله شيء فينا.'],
+['لماذا تكتب الملائكة أعمال الإنسان مع أن الله يعلم كل شيء؟','لتكون حجة على الإنسان يوم القيامة','ليقرأها الناس في الدنيا','ليحفظها الإنسان ويتذكرها','لتنشر بين الناس','يرى الإنسان أعماله مكتوبة أمامه يوم القيامة، فلا يستطيع أن ينكر.'],
+['أين يقع حبل الوريد؟','في العنق','في اليد','في القدم','في البطن','حبل الوريد شريان في العنق قريب من القلب.'],
+['آيات درس الخلاق العليم من سورة ق، من الآية:','16 إلى 30','9 إلى 27','1 إلى 10','30 إلى 45','آيات الدرس من سورة ق، من الآية السادسة عشرة إلى الآية الثلاثين.']]],
+['معاني المفردات (سورة ق)',162,[
+['ما معنى «رقيب»؟','حافظ','حاضر','جالس','شاك','رقيب: حافظ، وعتيد: حاضر لا يغيب.'],
+['ما معنى «عتيد»؟','حاضر','حافظ','هارب','حاد','عتيد: حاضر لا يغيب.'],
+['ما معنى «تحيد»؟','تهرب وتفزع','تميل','تجلس','تشهد','تحيد: تهرب وتفزع، فالإنسان يحاول أن يهرب من الموت لكنه لا يستطيع.'],
+['ما معنى «مريب»؟','شاك','كثير الكفر','شديد العناد','حافظ','مريب: شاك.'],
+['ما معنى «قعيد»؟','قاعد أي جالس ملازم','قائم','هارب','نائم','قعيد: قاعد أي جالس، ملازم للإنسان لا يفارقه.'],
+['المقصود بـ«المتلقيان»:','الملكان الموكلان بكتابة أعمال الإنسان','الملكان سائق وشهيد','القرين من الملائكة والقرين من الشياطين','جبريل وميكائيل','المتلقيان: الملكان اللذان يكتبان أعمال الإنسان، عن اليمين وعن الشمال.']]],
+['لكل بداية نهاية، والقرين',308,[
+['القرين من الملائكة خلق من:','نور','نار','طين','ماء','الملك خلق من نور، والشيطان خلق من نار.'],
+['ماذا يفعل القرين من الشياطين يوم القيامة؟','يتبرأ من الإنسان ويقول إنه لم يضله','يشفع له عند الله','يدافع عنه','يعترف أنه أجبره على المعصية','الشيطان يتخلى عن الإنسان يوم القيامة، ويقول إن الإنسان كان ضالا من نفسه.'],
+['ما الفرق بين وسوسة النفس ووسوسة الشيطان؟','النفس تلح على معصية معينة، والشيطان إذا تركت معصية وسوس لك بغيرها','الشيطان يلح على معصية واحدة، والنفس تنتقل بين المعاصي','لا فرق بينهما','النفس لا توسوس أبدا','وسوسة النفس بمعصية معينة لا تنتقل إلى غيرها، أما الشيطان فينتقل إلى معصية أخرى.'],
+['من الذي ينفخ في الصور؟','إسرافيل عليه السلام','جبريل عليه السلام','ميكائيل عليه السلام','مالك خازن النار','ينفخ إسرافيل عليه السلام في الصور، فيخرج الناس من القبور.'],
+['ماذا يدل وزن «فعّال» في كلمتي كفّار ومنّاع؟','الكثرة والمبالغة','القلة','المرة الواحدة','المستقبل','كفار يعني كثير الكفر، ومناع يعني شديد المنع للخير.']]],
+['أصدر حكما: كتابة الحسنات والسيئات',463,[
+['كيف تكتب الحسنة؟','بعشر أمثالها','بواحدة','باثنتين','لا تكتب','من رحمة الله أن الحسنة تكتب بعشر أمثالها، والسيئة بواحدة.'],
+['خطر بباله أن يتلف قلم زميله لكنه لم يفعل. الحكم:','لا يحاسب، لأنه مجرد تفكير','يأثم','تكتب عليه عشر سيئات','يأثم إذا تذكرها','السيئة لا تكتب إلا بعد الوقوع فيها، وإذا تركها خوفا من الله كتبت له حسنة.'],
+['أراد أن يتبرع للهلال الأحمر، فاكتشف أنه نسي نقوده. الحكم:','يؤجر، لأن الحسنة تكتب بمجرد النية','لا يؤجر لأنه لم يتبرع','يأثم','يؤجر فقط إذا تبرع لاحقا','نوى بصدق ومنعه عذر، فيكتب له الأجر.'],
+['دفع زميله أثناء النزول من الحافلة. الحكم:','يأثم، لأن الأذى وقع فعلا','لا يحاسب','يؤجر','لا شيء عليه إذا كان مستعجلا','الفعل وقع، فتكتب السيئة.']]],
+['مفهوم مراقبة الله',561,[
+['ما تعريف مراقبة الله تعالى؟','دوام علم العبد وتيقنه باطلاع الله على ظاهره وباطنه','أن يراقب الناس بعضهم بعضا','أن يتذكر الإنسان الله في الصلاة فقط','وضع كاميرات المراقبة في الأماكن العامة','دوام يعني دائما، وتيقن يعني بلا شك، والظاهر أفعالك، والباطن ما في قلبك.'],
+['المقصود بـ«الباطن» في تعريف المراقبة:','ما في القلب من أفكار ونوايا','الأفعال أمام الناس','الكلام بصوت عال','الملابس','الظاهر هو أفعالك وكلامك الذي يراه الناس، والباطن ما في قلبك.'],
+['أكمل الحديث: «اتق الله حيثما كنت، وأتبع السيئة الحسنة ...»','تمحها، وخالق الناس بخلق حسن','تكتبها، واعتزل الناس','تضاعفها، وأكثر من الصيام','تنسها، ولا تخالط الناس','في الحديث ثلاث وصايا: التقوى في كل مكان، والحسنة بعد السيئة، والخلق الحسن.'],
+['لماذا يلتزم الطلاب بالنظام عندما توضع كاميرات في المدرسة؟','لأنهم يشعرون بأن أحدا يراهم','لأن الكاميرات تعاقبهم','لأنهم لا يحبون اللعب','لأن الحصص أطول','فكيف إذا علم الإنسان أن الله يراه دائما، ولا يغيب عنه شيء؟']]],
+['قصة الراعي والمراقبة في كل الأحوال',672,[
+['ماذا قال الراعي لابن عمر عندما قال له: قل لسيدك أكلها الذئب؟','فأين الله؟','سأفعل ذلك','سيدي لن يعرف','الذئب أكل شاتين','تذكر الراعي أن الله يراه، مع أن سيده بعيد.'],
+['ماذا فعل ابن عمر بعد القصة؟','اشترى الراعي وأعتقه، واشترى الغنم ووهبها له','عاقب الراعي','أخذ الشاة لنفسه','ترك الراعي ومضى','من ترك شيئا لله عوضه الله خيرا منه: صار الراعي حرا ويملك الغنم.'],
+['ما الذي منع الراعي من بيع الشاة؟','خشية الله','الخوف من سيده','الخوف من الذئب','أنه لم يحتج إلى المال','لهذا يمكن أن نسمي القصة: الراعي وخشية الله.'],
+['طالب غش في الامتحان، وسائق صدم سيارة وهرب. ما القيمة الغائبة؟','مراقبة الله','الشجاعة','الكرم','الصبر','لم يشعرا بأن الله يراهما في تلك اللحظة.']]],
+['الإحسان وفوائد المراقبة',868,[
+['ما الإحسان كما في الحديث؟','أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك','أن تعطي الفقراء المال','أن تصلي في المسجد فقط','أن تحسن إلى جيرانك','في الحديث درجتان: أن تعبد الله كأنك تراه، فإن لم تصل إليها فتذكر أن الله يراك.'],
+['في أي عبادة يظهر التدرب على المراقبة أكثر؟','الصيام، لأنه عبادة سرية','الحج','الزكاة','صلاة الجماعة','يستطيع الإنسان أن يخدع غيره بأنه صائم، لكنه لا يفطر لأنه يعلم أن الله يراه.'],
+['ما العلاقة بين المراقبة والإخلاص؟','كلما زادت المراقبة زاد الإخلاص','كلما زادت المراقبة قل الإخلاص','لا علاقة بينهما','الإخلاص يغني عن المراقبة','المراقبة تمنح العبادة الإخلاص، فتكون مقبولة عند الله.'],
+['أي مما يلي من فوائد مراقبة الله؟','سبب من أسباب دخول الجنة','تجعل الإنسان مشهورا','تغني عن الصلاة','تجعل الإنسان غنيا دائما','من فوائدها: دخول الجنة، ورضا الله، والمسارعة إلى الطاعات، وترك المعاصي، وإجابة الدعاء.'],
+['أي مما يلي يعين على مراقبة الله؟','صدقة السر','كثرة النوم','الصحبة السيئة','الغفلة','يعين عليها: الدعاء، والعبادة، والصحبة الصالحة، وصدقة السر، والعلم.']]],
+['التيمم: تعريفه وأسبابه وصفته',941,[
+['ما تعريف التيمم؟','مسح الوجه واليدين بالصعيد الطيب على وجه مخصوص مع النية','غسل الوجه واليدين بالماء','مسح الرأس بالماء','مسح الرجلين بالتراب','التيمم طهارة بالتراب بدل الماء، يمسح فيها الوجه واليدين فقط مع النية.'],
+['ما شرطا صحة التيمم؟','عدم وجود الماء، وأن يكون بالصعيد الطيب','وجود الماء، والسفر','المرض، والليل','البرد، والصحراء','التيمم بديل، والبديل لا يستعمل إذا كان الأصل موجودا.'],
+['تيمم لأن الجو بارد، مع أن الماء الدافئ متوفر. الحكم:','غير مباح، لأن الماء اللازم متوفر','مباح بسبب البرد','مباح في الشتاء فقط','مباح إذا كان مسافرا','البرد هنا ليس عذرا، لأنه يستطيع الوضوء بالماء الدافئ بلا ضرر.'],
+['كم ضربة يضرب المتيمم بكفيه التراب؟','ضربة واحدة','ضربتان','ثلاث ضربات','أربع ضربات','ضرب النبي ﷺ بكفيه الأرض ضربة واحدة، ونفخ فيهما، ثم مسح وجهه وكفيه.'],
+['إلى أين يمسح المتيمم كفيه؟','إلى الرسغين','إلى المرفقين','إلى الكتفين','الأصابع فقط','يمسح كفيه الأيمن والأيسر إلى الرسغين.'],
+['أي مما يلي لا يجوز التيمم عليه؟','فراش السرير','الرمل','الحجر','الحصى','يجوز التيمم بكل ما على وجه الأرض، والفراش ليس من الأرض.']]],
+['مبطلات التيمم والمسح على الخفين',1233,[
+['أي مما يلي يبطل التيمم؟','النوم','الكلام','المشي','الأكل','يبطل التيمم: كل ما يبطل الوضوء، والنوم، ووجود الماء أو زوال العذر.'],
+['تيمم وصلى، ثم وجد الماء بعد الصلاة. ماذا يفعل؟','لا يعيد صلاته لأنها صحيحة','يعيد الصلاة بالوضوء','يعيد الصلاة بالتيمم','يصلي الصلاة مرتين','صلى بالطريقة الصحيحة في وقتها وكان معذورا.'],
+['ما مدة المسح على الخفين للمقيم؟','يوم وليلة','ثلاثة أيام بلياليها','أسبوع','ساعة واحدة','المقيم يوم وليلة، والمسافر ثلاثة أيام بلياليها لأن السفر فيه مشقة أكثر.'],
+['ما شرط المسح على الخفين؟','أن يلبسهما على طهارة','أن يكونا جديدين','أن يكون مسافرا','أن يكونا من جلد فقط','قال النبي ﷺ: دعهما، فإني أدخلتهما طاهرتين.'],
+['أي مما يلي يبطل المسح على الخفين؟','نزع الخف الممسوح عليه','المشي بالخفين','لبس جوارب جديدة فوق طهارة','الكلام','مبطلات المسح: انتهاء المدة، والجنابة، ونزع الخف.'],
+['كيف يكون المسح على الخفين؟','على أعلى الخف، يبدأ باليمنى ثم اليسرى','على أسفل الخف','على الجانبين فقط','يغسل الخفين بالماء','المسح على أعلى الخف فقط، كما فعل النبي ﷺ.']]],
+['المقارنة وبين الحكم الشرعي',1385,[
+['منعها الطبيب من استعمال الماء فتيممت، وبعد شفائها أعادت الصلوات. الحكم:','لا يلزمها الإعادة، لأنها صاحبة عذر','يجب عليها الإعادة','تعيد نصف الصلوات','تعيدها بالتيمم','صلاتها صحيحة لأنها كانت معذورة.'],
+['وجب عليه الغسل ولم يجد الماء، فتمرغ بالتراب. الحكم:','لا يصح التمرغ، وعليه أن يتيمم','صحيح وهو أفضل','صحيح إذا كان في الصحراء','يجب أن يتمرغ مرتين','للتيمم صفة محددة: ضربة للوجه والكفين، حتى إذا كان بدلا عن الغسل.'],
+['ترك صلاة الظهر لأنه لم يستطع الوضوء ولا التيمم. الحكم:','لا عذر له، يصلي على حسب حاله','معذور ولا شيء عليه','يؤخرها إلى الغد','يصليها بعد شهر','قال الله تعالى: فاتقوا الله ما استطعتم.'],
+['لبس الخفين صباحا قبل أن يتوضأ، ثم توضأ ومسح عليهما. الحكم:','لا يصح، يجب أن يلبسهما بعد الوضوء','يصح','يصح للمسافر فقط','يصح إذا كان الجو باردا','شرط المسح لبس الخفين على طهارة.'],
+['ما الفرق الأساسي بين التيمم والمسح على الخفين؟','التيمم بالتراب بدل الماء كله، والمسح بالماء ويخص الرجلين','كلاهما بالتراب','كلاهما بالماء للوجه','لا فرق بينهما','التيمم بدل عن الماء، أما المسح فجزء من الوضوء بالماء.']]]
+];
+const qstore={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let actx=null, muted=qstore.get('isl_muted',false);
+function tone(f,t0,d,type,v){ if(muted) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
+  const o=actx.createOscillator(), g=actx.createGain(), s=actx.currentTime+t0; o.type=type||'sine'; o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(v||0.18,s+0.015); g.gain.exponentialRampToValueAtTime(0.0001,s+d);
+  o.connect(g); g.connect(actx.destination); o.start(s); o.stop(s+d+0.03); }catch(e){} }
+const SFX={ right(){tone(660,0,.12);tone(880,.1,.2);}, wrong(){tone(220,0,.16,'sawtooth',.1);tone(165,.14,.24,'sawtooth',.1);}, click(){tone(700,0,.03,'triangle',.06);},
+  perfect(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.25));tone(1568,.62,.6);}, good(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.22));}, okay(){[440,554,659].forEach((f,i)=>tone(f,i*.14,.22));}, low(){[392,330,262].forEach((f,i)=>tone(f,i*.17,.28,'triangle'));} };
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildTest(){const out=[];TOPICS.forEach((t,ti)=>shuffle(t[2]).slice(0,2).forEach(r=>out.push({topic:ti,q:r[0],a:r[1],opts:shuffle([r[1],r[2],r[3],r[4]]),why:r[5]})));return shuffle(out);}
+function verdict(pct){ return pct===100?{k:'perfect',t:'أنت جاهز!',d:'أجبت عن كل الأسئلة بشكل صحيح. راجع قليلا قبل الامتحان لتبقى المعلومات حاضرة.'}
+  : pct>=95?{k:'ready',t:'أنت جاهز!',d:'تقريبا كاملة. ما زال بإمكانك التحسن في:'}
+  : pct>=75?{k:'close',t:'عمل جيد، أوشكت.',d:'لديك بعض الصعوبة في:'}
+  : pct>0?{k:'revise',t:'واصل المحاولة.',d:'الموضوعات التي يجب أن تراجعها مرة أخرى:'}
+  : {k:'zero',t:'راجع مرة أخرى.',d:'شاهد الفيديو كاملا جزءا جزءا، ثم أعد الاختبار.'}; }
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setupQuiz(v){
+  const root=document.getElementById('quiz'); let qs=null,cur=0,log=[];
+  const sb=document.getElementById('sound'); const paintSound=()=>{sb.textContent=muted?'الصوت: مغلق':'الصوت: يعمل';sb.setAttribute('aria-pressed',String(!muted));};
+  sb.onclick=()=>{muted=!muted;qstore.set('isl_muted',muted);paintSound();SFX.click();};paintSound();
+  function jump(t){v.currentTime=t;v.play();v.scrollIntoView({behavior:'smooth',block:'center'});}
+  function intro(){const last=qstore.get('isl_lasttest',null);
+    root.innerHTML='<div class="card"><h2>اختبر نفسك</h2><p>20 سؤالا جديدا، سؤالان من كل موضوع، تتغير في كل مرة. لا توجد تلميحات أثناء الاختبار. في النهاية تحصل على نتيجتك، والموضوعات التي تحتاج إلى مراجعة، وشرح كل سؤال أخطأت فيه.</p>'+(last!==null?'<p class="pill">نتيجتك السابقة: '+last+'%</p><br>':'')+'<button class="btn" id="start">ابدأ الاختبار</button></div>';
+    document.getElementById('start').onclick=()=>{SFX.click();qs=buildTest();cur=0;log=[];ask();};}
+  function ask(){const Q=qs[cur];
+    root.innerHTML='<div class="card"><div class="qrow"><h2>السؤال '+(cur+1)+' من '+qs.length+'</h2><span class="pill">'+log.filter(x=>x.ok).length+' صحيحة حتى الآن</span></div><div class="bar"><i style="width:'+(100*cur/qs.length)+'%"></i></div><p class="tq">'+esc(Q.q)+'</p><div class="opts">'+Q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+esc(o)+'</button>').join('')+'</div><p class="msg" id="tmsg" hidden></p><button class="btn" id="tnext" hidden>'+(cur===qs.length-1?'اعرض نتيجتي':'السؤال التالي ←')+'</button></div>';
+    const bs=[...root.querySelectorAll('.opt')],nx=document.getElementById('tnext'),msg=document.getElementById('tmsg');
+    bs.forEach(b=>b.onclick=()=>{if(log.length>cur)return;const given=Q.opts[+b.dataset.i],ok=given===Q.a;log.push({ok,given,Q});
+      bs.forEach(x=>{x.disabled=true;if(Q.opts[+x.dataset.i]===Q.a)x.classList.add('right');});if(!ok)b.classList.add('wrong');
+      msg.hidden=false;msg.className='msg '+(ok?'good':'bad');msg.textContent=ok?'إجابة صحيحة':'إجابة خاطئة. الشرح في نهاية الاختبار.';
+      (ok?SFX.right:SFX.wrong)();nx.hidden=false;nx.focus();});
+    nx.onclick=()=>{SFX.click();cur++;if(cur<qs.length)ask();else results();};
+    root.scrollIntoView({block:'start'});}
+  function results(){const right=log.filter(x=>x.ok).length,pct=Math.round(100*right/log.length),vd=verdict(pct);qstore.set('isl_lasttest',pct);
+    ({perfect:SFX.perfect,ready:SFX.good,close:SFX.good,revise:SFX.okay,zero:SFX.low})[vd.k]();
+    const miss={};log.forEach(x=>{if(!x.ok)miss[x.Q.topic]=(miss[x.Q.topic]||0)+1;});const topics=Object.keys(miss).map(Number).sort((a,b)=>a-b);
+    let h='<div class="card result '+vd.k+'"><div class="big">'+pct+'%</div><p class="pill">'+right+' صحيحة من '+log.length+'</p><h2>'+vd.t+'</h2><p>'+vd.d+'</p>';
+    if(vd.k!=='perfect'&&vd.k!=='zero')h+='<ul class="tlist">'+topics.map(t=>'<li><button class="opt" data-topic="'+t+'">'+(t+1)+'. '+esc(TOPICS[t][0])+' <span class="pill">'+miss[t]+' من 2 خطأ</span></button></li>').join('')+'</ul><small class="tip">اضغط على موضوع لمشاهدة جزئه في الفيديو.</small>';
+    h+='<div class="btns"><button class="btn" id="again">اختبار جديد</button><button class="btn ghost" id="back">ارجع إلى الفيديو</button></div></div>';
+    const wrong=log.filter(x=>!x.ok);
+    if(wrong.length)h+='<div class="card"><h2>شرح الأسئلة التي أخطأت فيها</h2>'+wrong.map(x=>'<div class="wrongq"><span class="pill">'+esc(TOPICS[x.Q.topic][0])+'</span><p class="tq">'+esc(x.Q.q)+'</p><p class="msg bad">إجابتك: '+esc(x.given)+'</p><p class="msg good">الإجابة الصحيحة: '+esc(x.Q.a)+'</p><p class="why">'+esc(x.Q.why)+'</p></div>').join('')+'</div>';
+    root.innerHTML=h;
+    document.getElementById('again').onclick=()=>{SFX.click();qs=buildTest();cur=0;log=[];ask();};
+    document.getElementById('back').onclick=()=>{SFX.click();v.scrollIntoView({behavior:'smooth',block:'center'});};
+    root.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{SFX.click();jump(TOPICS[+b.dataset.topic][1]);});
+    qs=null;root.scrollIntoView({block:'start'});}
+  intro();
+}
 const PASSWORD='17232';
 const parts=[[0,'المقدمة'],[24,'الدرس الأول: الخلاق العليم (سورة ق)'],[162,'معاني المفردات',1],[308,'القرين',1],[463,'أصدر حكما',1],[561,'الدرس الثاني: مراقبة الله تعالى'],[672,'قصة الراعي',1],[868,'فوائد المراقبة',1],[941,'الدرس الثالث: التيمم والمسح على الخفين'],[1120,'صفة التيمم',1],[1233,'المسح على الخفين',1],[1385,'مقارنة',1],[1424,'بين الحكم الشرعي',1],[1486,'مراجعة سريعة']];
 function unlock(){
@@ -76,6 +215,7 @@ function unlock(){
   const btns=parts.map(([t,name,sub])=>{const b=document.createElement('button');if(sub)b.className='sub';
     const tm=document.createElement('time');tm.textContent=fmt(t);const sp=document.createElement('span');sp.textContent=name;b.append(tm,sp);
     b.onclick=()=>{v.currentTime=t;v.play();v.scrollIntoView({behavior:'smooth',block:'center'});};box.appendChild(b);return b;});
+  setupQuiz(v);
   v.addEventListener('timeupdate',()=>{let k=0;parts.forEach(([t],i)=>{if(v.currentTime>=t-.5)k=i;});btns.forEach((b,i)=>b.classList.toggle('on',i===k));});
 }
 try{if(sessionStorage.getItem('ok')==='1')unlock();}catch(e){}
