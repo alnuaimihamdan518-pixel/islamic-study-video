@@ -10,6 +10,7 @@
 :root{--bg:#F3F1EA;--ink:#163033;--mut:#5F7275;--card:#fff;--line:#DCD8CB;--teal:#127A72;--gold:#C9A227;--red:#B4443A}
 @media(prefers-color-scheme:dark){:root{--bg:#121A1C;--ink:#E9EFEE;--mut:#93A5A6;--card:#1B2628;--line:#2E3C3E;--teal:#45B3A8;--gold:#E0BE52;--red:#F08C80}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Cairo","Geeza Pro",Tahoma,sans-serif}
 main{max-width:1000px;margin:0 auto;padding:28px 16px 60px}
 .tag{display:inline-block;background:var(--teal);color:#fff;font-weight:700;font-size:13px;padding:4px 14px;border-radius:99px}
@@ -79,7 +80,8 @@ function unlock(){
 }
 try{if(sessionStorage.getItem('ok')==='1')unlock();}catch(e){}
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const pw=document.getElementById('pw'),err=document.getElementById('err'),f=e.target;
-  if(pw.value.trim()===PASSWORD){try{sessionStorage.setItem('ok','1');}catch(e){}unlock();}
+  const typed=pw.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s/g,'');
+  if(typed===PASSWORD){try{sessionStorage.setItem('ok','1');}catch(e){}unlock();}
   else{err.textContent='كلمة المرور غير صحيحة';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');pw.select();}});
 </script>
 </body>
